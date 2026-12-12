@@ -94,7 +94,7 @@ app.post("/api/jobs", (req, res) => {
   };
 
   data.jobs.unshift(newJob);
-  addLog(data, `${createdBy} فتح وظيفة جديدة: "${newJob.title}" براتب ${newJob.pay}.`);
+  addLog(data, `${createdBy} صنع وظيفة جديدة: "${newJob.title}" براتب ${newJob.pay}.`);
   saveData(data);
   res.json(data);
 });
@@ -164,5 +164,5 @@ app.get("*", (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Dedo Fake Bank v2 running on http://localhost:${PORT}`);
+  console.log(`Dedo Fake Bank v3 running on http://localhost:${PORT}`);
 });
