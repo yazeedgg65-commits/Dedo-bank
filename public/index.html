@@ -10,15 +10,16 @@
   <style>
     :root {
       --bg: #000000;
-      --card: rgba(255, 255, 255, 0.045);
-      --card-hover: rgba(255, 255, 255, 0.08);
+      --surface: rgba(255, 255, 255, 0.045);
+      --surface-hover: rgba(255, 255, 255, 0.09);
       --border: rgba(255, 255, 255, 0.13);
-      --text: #f3f6fa;
+      --text: #f5f7fa;
       --muted: #98a2b3;
       --blue: #38bdf8;
       --green: #22c55e;
       --amber: #f59e0b;
-      --red: #ef4444;
+      --nav-bg: rgba(18, 20, 24, 0.86);
+      --nav-pill: rgba(255, 255, 255, 0.14);
     }
 
     * {
@@ -29,63 +30,61 @@
     body {
       margin: 0;
       background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.11), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(34, 197, 94, 0.08), transparent 35%),
+        radial-gradient(circle at 20% 5%, rgba(56, 189, 248, 0.1), transparent 34%),
+        radial-gradient(circle at 80% 15%, rgba(34, 197, 94, 0.07), transparent 34%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 22px;
+      padding: 18px 16px 104px;
     }
 
-    .app {
-      max-width: 1120px;
+    .shell {
+      max-width: 780px;
       margin: 0 auto;
       display: grid;
-      gap: 18px;
+      gap: 16px;
     }
 
     .glass {
-      background: var(--card);
+      background: var(--surface);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 22px;
+      padding: 18px;
     }
 
-    .header {
+    .top-bar {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
-    }
-
-    .title-wrap h1 {
-      margin: 0;
-      font-size: 1.6rem;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-    }
-
-    .title-wrap p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .user-controls {
-      display: flex;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .user-select-wrap {
+      display: flex;
       align-items: center;
+      gap: 8px;
     }
 
     select, input, button {
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 10px 13px;
       font-size: 0.92rem;
       outline: none;
@@ -97,7 +96,7 @@
     }
 
     input::placeholder {
-      color: #7c8798;
+      color: #798394;
     }
 
     button {
@@ -107,8 +106,7 @@
     }
 
     button:hover:not(:disabled) {
-      background: var(--card-hover);
-      border-color: rgba(255, 255, 255, 0.24);
+      background: var(--surface-hover);
     }
 
     button:active:not(:disabled) {
@@ -135,58 +133,47 @@
       border-color: rgba(245, 158, 11, 0.45);
     }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
+    .view {
+      display: none;
+      gap: 16px;
     }
 
-    .stat-box {
-      padding: 16px;
+    .view.active {
+      display: grid;
+    }
+
+    .balance-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .balance-num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 4px;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .mini-box {
+      padding: 14px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .stat-label {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .stat-value {
-      margin-top: 6px;
-      font-size: 1.65rem;
+    .mini-val {
+      font-size: 1.35rem;
       font-weight: 700;
-    }
-
-    .balance-color {
-      color: var(--green);
-    }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 18px;
-    }
-
-    @media (max-width: 880px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
+      margin-top: 4px;
     }
 
     .muted {
@@ -194,19 +181,33 @@
       font-size: 0.84rem;
     }
 
-    .form-grid {
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .stack {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+    }
+
+    .item-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .active-shift {
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.08);
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 14px;
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      background: rgba(245, 158, 11, 0.09);
+      border-radius: 18px;
+      padding: 16px;
       display: none;
     }
 
@@ -215,70 +216,130 @@
     }
 
     .checklist {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      display: grid;
+      gap: 8px;
       margin: 12px 0;
       font-size: 0.9rem;
     }
 
     .checklist label {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       cursor: pointer;
     }
 
-    .jobs-list, .users-list, .logs-list {
-      display: grid;
-      gap: 10px;
-    }
-
-    .job-card, .user-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--blue);
-      margin-top: 6px;
-    }
-
-    .logs-list {
-      max-height: 230px;
-      overflow-y: auto;
-    }
-
-    .log-item {
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.025);
+    .log-line {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
       border-right: 3px solid var(--blue);
-      font-size: 0.87rem;
+      font-size: 0.86rem;
+    }
+
+    /* شريط أزرار سفلي عائم يشبه يوتيوب */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 440px;
+      height: 64px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      height: 50px;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 6px;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--nav-pill);
+      color: #ffffff;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      fill: currentColor;
+      stroke: currentColor;
+    }
+
+    .plus-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .avatar-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      color: #000;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .toast {
       position: fixed;
-      bottom: 20px;
-      left: 20px;
-      background: #10141b;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #12161e;
       border: 1px solid var(--border);
-      padding: 12px 16px;
-      border-radius: 13px;
-      font-size: 0.9rem;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 0.88rem;
       display: none;
-      z-index: 60;
+      z-index: 80;
+      white-space: nowrap;
     }
 
     .toast.show {
@@ -287,147 +348,190 @@
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="glass header">
-      <div class="title-wrap">
-        <h1>ديدو — Dedo Bank</h1>
-        <p>بنك وهمي للمستخدمين • بدون طباعة فلوس عشوائية • الراتب ينزل بعد إتمام الشغل بنجاح</p>
-      </div>
+  <div id="toast" class="toast"></div>
 
-      <div class="user-controls">
-        <label for="activeUser" class="muted">المستخدم:</label>
+  <div class="shell">
+    <header class="glass top-bar">
+      <div class="brand">
+        <h1>ديدو — Dedo Bank</h1>
+        <p>بنك وهمي • الراتب بعد إتمام الشغل فقط</p>
+      </div>
+      <div class="user-select-wrap">
+        <span class="muted">الحساب:</span>
         <select id="activeUser"></select>
-        <input id="newUserName" type="text" placeholder="اسم مستخدم جديد..." />
-        <input id="newUserRole" type="text" placeholder="الدور (اختياري)" />
-        <button id="addUserBtn" class="btn-blue">إضافة مستخدم</button>
       </div>
     </header>
 
-    <section class="glass stats-grid">
-      <div class="stat-box">
-        <div class="stat-label">رصيد المستخدم الحالي</div>
-        <div id="balanceText" class="stat-value balance-color">0</div>
+    <!-- 1. واجهة الرئيسية: الرصيد والتحويل -->
+    <section id="view-home" class="view active">
+      <div class="glass balance-card">
+        <div>
+          <div class="muted">رصيدك الحالي في ديدو</div>
+          <div id="balanceDisplay" class="balance-num">0 ديدو</div>
+        </div>
+        <button class="btn-amber" onclick="switchTab('jobs')">اذهب للوظائف</button>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">الوظائف المنجزة بنجاح</div>
-        <div id="completedJobsText" class="stat-value">0</div>
+
+      <div class="mini-stats">
+        <div class="glass mini-box">
+          <div class="muted">وظائف منجزة</div>
+          <div id="completedDisplay" class="mini-val">0</div>
+        </div>
+        <div class="glass mini-box">
+          <div class="muted">الوظائف المتاحة</div>
+          <div id="jobsCountDisplay" class="mini-val">0</div>
+        </div>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">عدد الوظائف المتاحة</div>
-        <div id="jobsCountText" class="stat-value">0</div>
+
+      <div class="glass">
+        <h2 class="section-title">تحويل فلوس لمستخدم آخر</h2>
+        <div class="stack">
+          <select id="transferTo"></select>
+          <input id="transferAmount" type="number" min="1" placeholder="المبلغ المراد تحويله..." />
+          <button id="transferBtn" class="btn-blue">إرسال التحويل</button>
+        </div>
       </div>
     </section>
 
-    <div class="main-grid">
-      <section class="glass">
-        <div class="section-head">
-          <h2>صنع وظيفة جديدة والعمل فيها</h2>
-          <span class="muted">لا يُصرف الراتب إلا بعد إتمام الشغل</span>
+    <!-- 2. واجهة الوظائف وتنفيذ الشغل -->
+    <section id="view-jobs" class="view">
+      <div id="activeShiftBox" class="active-shift">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong id="shiftTitle"></strong>
+            <div id="shiftRequirement" class="muted"></div>
+          </div>
+          <strong id="shiftTimer" style="color: var(--amber);">0ث</strong>
         </div>
 
-        <div class="form-grid">
-          <input id="jobTitle" type="text" placeholder="اسم الوظيفة الجديدة..." />
-          <input id="jobPay" type="number" min="1" placeholder="الراتب (مثال: 500)" />
-          <input id="jobDuration" type="number" min="4" max="180" value="8" placeholder="مدة الشغل بالثواني" />
-          <input id="jobCheck" type="text" placeholder="شرط إتمام الشغل..." />
-          <button id="createJobBtn" class="btn-blue">صنع وظيفة جديدة</button>
+        <div class="checklist">
+          <label><input id="checkDone" type="checkbox" /> أنهيت الشغل المطلوب بالكامل</label>
+          <label><input id="checkQuality" type="checkbox" /> راجعت الشغل وتأكدت أنه تمام بدون أخطاء</label>
         </div>
 
-        <div id="activeShiftBox" class="active-shift">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <div>
-              <strong id="shiftJobTitle">جاري العمل...</strong>
-              <div id="shiftJobDesc" class="muted"></div>
-            </div>
-            <strong id="shiftTimer" style="color: var(--amber); font-size: 1.1rem;">0ث</strong>
-          </div>
-
-          <div class="checklist">
-            <label>
-              <input id="checkDone" type="checkbox" />
-              أنهيت الشغل المطلوب بالكامل
-            </label>
-            <label>
-              <input id="checkQuality" type="checkbox" />
-              راجعت الشغل وتأكدت أنه تمام بدون أخطاء
-            </label>
-          </div>
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="claimPayBtn" class="btn-green" disabled>تسليم الشغل واستلام الراتب</button>
-            <button id="cancelShiftBtn">إلغاء الشغل</button>
-          </div>
+        <div style="display:flex; gap:8px;">
+          <button id="claimPayBtn" class="btn-green" disabled style="flex:1;">تسليم الشغل واستلام الراتب</button>
+          <button id="cancelShiftBtn">إلغاء</button>
         </div>
-
-        <div id="jobsList" class="jobs-list"></div>
-      </section>
-
-      <section class="glass" style="display:grid; gap:16px; align-content:start;">
-        <div>
-          <div class="section-head">
-            <h2>تحويل الأموال بين المستخدمين</h2>
-          </div>
-          <div class="form-grid" style="margin-bottom:0;">
-            <select id="transferTo"></select>
-            <input id="transferAmount" type="number" min="1" placeholder="المبلغ" />
-            <button id="transferBtn" class="btn-blue">تحويل</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-head">
-            <h2>قائمة المستخدمين</h2>
-          </div>
-          <div id="usersList" class="users-list"></div>
-        </div>
-      </section>
-    </div>
-
-    <section class="glass">
-      <div class="section-head">
-        <h2>سجل عمليات ديدو</h2>
       </div>
-      <div id="logsList" class="logs-list"></div>
+
+      <div class="glass">
+        <h2 class="section-title">الوظائف المتاحة</h2>
+        <div id="jobsList" class="stack"></div>
+      </div>
+    </section>
+
+    <!-- 3. واجهة (+) لصنع وظيفة جديدة -->
+    <section id="view-create" class="view">
+      <div class="glass">
+        <h2 class="section-title">صنع وظيفة جديدة</h2>
+        <p class="muted" style="margin-top:-4px; margin-bottom:12px;">أضف وظيفة جديدة براتب ومدة عمل وشرط إتمام واضح.</p>
+        <div class="stack">
+          <input id="jobTitle" type="text" placeholder="اسم الوظيفة (مثال: مصمم واجهات)" />
+          <input id="jobPay" type="number" min="1" placeholder="الراتب الوهمي عند إتمام الشغل" />
+          <input id="jobDuration" type="number" min="4" max="180" value="8" placeholder="مدة الشغل بالثواني" />
+          <input id="jobCheck" type="text" placeholder="شرط إتمام الشغل (مثال: تسليم تصميم مرتب)" />
+          <button id="createJobBtn" class="btn-blue">إنشاء الوظيفة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. واجهة المستخدمين والسجل -->
+    <section id="view-profile" class="view">
+      <div class="glass">
+        <h2 class="section-title">إضافة مستخدم جديد</h2>
+        <div class="stack">
+          <input id="newUserName" type="text" placeholder="اسم المستخدم..." />
+          <input id="newUserRole" type="text" placeholder="الرتبة / الدور (اختياري)" />
+          <button id="addUserBtn" class="btn-blue">إضافة المستخدم</button>
+        </div>
+      </div>
+
+      <div class="glass">
+        <h2 class="section-title">المستخدمون</h2>
+        <div id="usersList" class="stack"></div>
+      </div>
+
+      <div class="glass">
+        <h2 class="section-title">سجل العمليات</h2>
+        <div id="logsList" class="stack" style="max-height: 220px; overflow-y: auto;"></div>
+      </div>
     </section>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- شريط أزرار سفلي عائم يشبه يوتيوب -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav" aria-label="التنقل السفلي">
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24"><path d="M12 3.2 3 10.4V20a1 1 0 0 0 1 1h5.5v-6h5v6H20a1 1 0 0 0 1-1v-9.6L12 3.2z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+
+      <button class="nav-btn" data-tab="jobs" onclick="switchTab('jobs')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>الوظائف</span>
+      </button>
+
+      <button class="nav-btn" data-tab="create" onclick="switchTab('create')">
+        <span class="plus-circle">+</span>
+        <span>وظيفة</span>
+      </button>
+
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+        <span id="navAvatar" class="avatar-dot">ي</span>
+        <span>الحسابات</span>
+      </button>
+    </nav>
+  </div>
 
   <script>
     let state = { users: {}, jobs: [], logs: [] };
     let currentUser = "";
-    let activeShift = null; // { jobId, title, pay, durationSec, qualityCheck, startedAt, elapsedSec }
+    let currentTab = "home";
+    let activeShift = null;
 
     const activeUserEl = document.getElementById("activeUser");
-    const balanceTextEl = document.getElementById("balanceText");
-    const completedJobsTextEl = document.getElementById("completedJobsText");
-    const jobsCountTextEl = document.getElementById("jobsCountText");
+    const balanceDisplayEl = document.getElementById("balanceDisplay");
+    const completedDisplayEl = document.getElementById("completedDisplay");
+    const jobsCountDisplayEl = document.getElementById("jobsCountDisplay");
+    const transferToEl = document.getElementById("transferTo");
     const jobsListEl = document.getElementById("jobsList");
     const usersListEl = document.getElementById("usersList");
     const logsListEl = document.getElementById("logsList");
-    const transferToEl = document.getElementById("transferTo");
+    const navAvatarEl = document.getElementById("navAvatar");
     const toastEl = document.getElementById("toast");
 
     const activeShiftBoxEl = document.getElementById("activeShiftBox");
-    const shiftJobTitleEl = document.getElementById("shiftJobTitle");
-    const shiftJobDescEl = document.getElementById("shiftJobDesc");
+    const shiftTitleEl = document.getElementById("shiftTitle");
+    const shiftRequirementEl = document.getElementById("shiftRequirement");
     const shiftTimerEl = document.getElementById("shiftTimer");
     const checkDoneEl = document.getElementById("checkDone");
     const checkQualityEl = document.getElementById("checkQuality");
     const claimPayBtnEl = document.getElementById("claimPayBtn");
 
-    function showToast(message, isError = false) {
-      toastEl.textContent = message;
-      toastEl.style.borderColor = isError ? "rgba(239, 68, 68, 0.65)" : "rgba(56, 189, 248, 0.65)";
+    function showToast(msg, isError = false) {
+      toastEl.textContent = msg;
+      toastEl.style.borderColor = isError ? "rgba(239, 68, 68, 0.7)" : "rgba(56, 189, 248, 0.7)";
       toastEl.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
     }
 
     async function api(url, method = "GET", body = null) {
-      const options = { method, headers: { "Content-Type": "application/json" } };
-      if (body) options.body = JSON.stringify(body);
-      const res = await fetch(url, options);
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "حدث خطأ غير متوقع.");
       return data;
@@ -438,19 +542,16 @@
         activeShiftBoxEl.classList.remove("show");
         return;
       }
-
       activeShiftBoxEl.classList.add("show");
       const nowSec = Math.floor(Date.now() / 1000);
       activeShift.elapsedSec = nowSec - activeShift.startedAt;
       const remaining = Math.max(0, activeShift.durationSec - activeShift.elapsedSec);
 
-      shiftJobTitleEl.textContent = `شغال الآن في: ${activeShift.title}`;
-      shiftJobDescEl.textContent = `شرط الجودة: ${activeShift.qualityCheck} • الراتب عند الإتمام: +${activeShift.pay}`;
-      shiftTimerEl.textContent = remaining > 0 ? `متبقي ${remaining}ث` : "الوقت انتهى — سلّم الشغل الآن";
+      shiftTitleEl.textContent = `شغال في: ${activeShift.title}`;
+      shiftRequirementEl.textContent = `الشرط: ${activeShift.qualityCheck} • الراتب: +${activeShift.pay}`;
+      shiftTimerEl.textContent = remaining > 0 ? `${remaining}ث` : "جاهز للتسليم";
 
-      const timeReady = remaining === 0;
-      const checksReady = checkDoneEl.checked && checkQualityEl.checked;
-      claimPayBtnEl.disabled = !(timeReady && checksReady);
+      claimPayBtnEl.disabled = !(remaining === 0 && checkDoneEl.checked && checkQualityEl.checked);
     }
 
     function render() {
@@ -459,33 +560,34 @@
         currentUser = names[0] || "";
       }
 
+      navAvatarEl.textContent = (currentUser || "د").trim().charAt(0).toUpperCase();
+
       activeUserEl.innerHTML = names
-        .map((name) => `<option value="${name}" ${name === currentUser ? "selected" : ""}>${name}</option>`)
+        .map((n) => `<option value="${n}" ${n === currentUser ? "selected" : ""}>${n}</option>`)
         .join("");
 
       transferToEl.innerHTML = names
-        .filter((name) => name !== currentUser)
-        .map((name) => `<option value="${name}">${name}</option>`)
+        .filter((n) => n !== currentUser)
+        .map((n) => `<option value="${n}">${n}</option>`)
         .join("");
 
       const u = state.users[currentUser] || { balance: 0, completedJobs: 0 };
-      balanceTextEl.textContent = `${Number(u.balance).toLocaleString("en-US")} ديدو`;
-      completedJobsTextEl.textContent = Number(u.completedJobs || 0).toLocaleString("en-US");
-      jobsCountTextEl.textContent = Number(state.jobs.length).toLocaleString("en-US");
+      balanceDisplayEl.textContent = `${Number(u.balance).toLocaleString("en-US")} ديدو`;
+      completedDisplayEl.textContent = Number(u.completedJobs || 0).toLocaleString("en-US");
+      jobsCountDisplayEl.textContent = Number(state.jobs.length).toLocaleString("en-US");
 
       jobsListEl.innerHTML = state.jobs
         .map((job) => {
           const busy = Boolean(activeShift);
           return `
-            <div class="job-card">
+            <div class="item-card">
               <div>
                 <strong>${job.title}</strong>
                 <div class="muted">الراتب: +${Number(job.pay).toLocaleString("en-US")} • المدة: ${job.durationSec}ث</div>
-                <div class="muted">شرط الإتمام: ${job.qualityCheck}</div>
-                ${job.createdBy ? `<span class="badge">صنعها: ${job.createdBy}</span>` : ""}
+                <div class="muted">الشرط: ${job.qualityCheck}</div>
               </div>
               <button class="btn-amber" data-start-job="${job.id}" ${busy ? "disabled" : ""}>
-                ${busy ? "يوجد شغل قيد التنفيذ" : "ابدأ الشغل"}
+                ${busy ? "قيد التنفيذ" : "ابدأ الشغل"}
               </button>
             </div>
           `;
@@ -493,13 +595,13 @@
         .join("");
 
       usersListEl.innerHTML = names
-        .map((name) => {
-          const item = state.users[name];
+        .map((n) => {
+          const item = state.users[n];
           return `
-            <div class="user-card">
+            <div class="item-card">
               <div>
-                <strong>${name}</strong>
-                <div class="muted">${item.role || "مستخدم"} • وظائف منجزة: ${item.completedJobs || 0}</div>
+                <strong>${n}</strong>
+                <div class="muted">${item.role || "مستخدم"} • منجزة: ${item.completedJobs || 0}</div>
               </div>
               <strong>${Number(item.balance).toLocaleString("en-US")} ديدو</strong>
             </div>
@@ -507,9 +609,7 @@
         })
         .join("");
 
-      logsListEl.innerHTML = state.logs
-        .map((entry) => `<div class="log-item">${entry}</div>`)
-        .join("");
+      logsListEl.innerHTML = state.logs.map((l) => `<div class="log-line">${l}</div>`).join("");
 
       updateShiftUI();
     }
@@ -525,43 +625,40 @@
     });
 
     document.getElementById("addUserBtn").addEventListener("click", async () => {
-      const nameInput = document.getElementById("newUserName");
-      const roleInput = document.getElementById("newUserRole");
+      const nameEl = document.getElementById("newUserName");
+      const roleEl = document.getElementById("newUserRole");
       try {
-        const cleanName = nameInput.value.trim();
-        state = await api("/api/user", "POST", {
-          name: cleanName,
-          role: roleInput.value.trim()
-        });
+        const cleanName = nameEl.value.trim();
+        state = await api("/api/user", "POST", { name: cleanName, role: roleEl.value.trim() });
         currentUser = cleanName;
-        nameInput.value = "";
-        roleInput.value = "";
+        nameEl.value = "";
+        roleEl.value = "";
         render();
-        showToast("تمت إضافة المستخدم بنجاح.");
+        showToast("تمت إضافة المستخدم.");
       } catch (err) {
         showToast(err.message, true);
       }
     });
 
     document.getElementById("createJobBtn").addEventListener("click", async () => {
-      const titleInput = document.getElementById("jobTitle");
-      const payInput = document.getElementById("jobPay");
-      const durationInput = document.getElementById("jobDuration");
-      const checkInput = document.getElementById("jobCheck");
-
+      const titleEl = document.getElementById("jobTitle");
+      const payEl = document.getElementById("jobPay");
+      const durEl = document.getElementById("jobDuration");
+      const chkEl = document.getElementById("jobCheck");
       try {
         state = await api("/api/jobs", "POST", {
-          title: titleInput.value,
-          pay: payInput.value,
-          durationSec: durationInput.value,
-          qualityCheck: checkInput.value,
+          title: titleEl.value,
+          pay: payEl.value,
+          durationSec: durEl.value,
+          qualityCheck: chkEl.value,
           createdBy: currentUser
         });
-        titleInput.value = "";
-        payInput.value = "";
-        checkInput.value = "";
+        titleEl.value = "";
+        payEl.value = "";
+        chkEl.value = "";
         render();
-        showToast("تم صنع الوظيفة الجديدة وإضافتها.");
+        switchTab("jobs");
+        showToast("تم إنشاء الوظيفة الجديدة.");
       } catch (err) {
         showToast(err.message, true);
       }
@@ -570,8 +667,7 @@
     jobsListEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-start-job]");
       if (!btn || activeShift) return;
-      const jobId = btn.getAttribute("data-start-job");
-      const job = state.jobs.find((j) => j.id === jobId);
+      const job = state.jobs.find((j) => j.id === btn.dataset.startJob);
       if (!job) return;
 
       checkDoneEl.checked = false;
@@ -586,7 +682,7 @@
         elapsedSec: 0
       };
       render();
-      showToast(`بدأت الشغل في "${job.title}". أتم الشغل والوقت عشان ينزل الراتب.`);
+      showToast(`بدأت الشغل في "${job.title}".`);
     });
 
     checkDoneEl.addEventListener("change", updateShiftUI);
@@ -597,20 +693,16 @@
       checkDoneEl.checked = false;
       checkQualityEl.checked = false;
       render();
-      showToast("تم إلغاء الشغل ولم يُصرف أي راتب.");
+      showToast("تم إلغاء الشغل بدون صرف راتب.");
     });
 
     claimPayBtnEl.addEventListener("click", async () => {
       if (!activeShift) return;
-      const nowSec = Math.floor(Date.now() / 1000);
-      const elapsedSec = nowSec - activeShift.startedAt;
-      const workCompleted = checkDoneEl.checked && checkQualityEl.checked && elapsedSec >= activeShift.durationSec;
-
-      if (!workCompleted) {
-        showToast("ما ينزل الراتب إلا بعد انتهاء الوقت وتأكيد إن الشغل تمام.", true);
+      const elapsedSec = Math.floor(Date.now() / 1000) - activeShift.startedAt;
+      if (!(checkDoneEl.checked && checkQualityEl.checked && elapsedSec >= activeShift.durationSec)) {
+        showToast("أتم الشغل أولاً عشان ينزل الراتب.", true);
         return;
       }
-
       try {
         state = await api("/api/payout-work", "POST", {
           user: currentUser,
@@ -630,14 +722,14 @@
     });
 
     document.getElementById("transferBtn").addEventListener("click", async () => {
-      const amountInput = document.getElementById("transferAmount");
+      const amtEl = document.getElementById("transferAmount");
       try {
         state = await api("/api/transfer", "POST", {
           from: currentUser,
           to: transferToEl.value,
-          amount: amountInput.value
+          amount: amtEl.value
         });
-        amountInput.value = "";
+        amtEl.value = "";
         render();
         showToast("تم التحويل بنجاح.");
       } catch (err) {
