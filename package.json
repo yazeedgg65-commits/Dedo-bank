@@ -1,0 +1,12 @@
+{
+  "name": "dedo-fake-bank",
+  "version": "1.0.0",
+  "description": "Dedo fake bank app with custom jobs and in-app fake money generation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
