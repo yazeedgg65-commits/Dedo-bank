@@ -18,7 +18,8 @@
       --blue: #38bdf8;
       --green: #22c55e;
       --amber: #f59e0b;
-      --nav-bg: rgba(18, 20, 24, 0.86);
+      --red: #ef4444;
+      --nav-bg: rgba(18, 20, 24, 0.88);
       --nav-pill: rgba(255, 255, 255, 0.14);
     }
 
@@ -35,11 +36,11 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 18px 16px 104px;
+      padding: 18px 16px 108px;
     }
 
     .shell {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -133,6 +134,11 @@
       border-color: rgba(245, 158, 11, 0.45);
     }
 
+    .btn-red {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
     .view {
       display: none;
       gap: 16px;
@@ -151,7 +157,7 @@
     }
 
     .balance-num {
-      font-size: 2rem;
+      font-size: 2.1rem;
       font-weight: 700;
       color: var(--green);
       margin-top: 4px;
@@ -201,6 +207,27 @@
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .pos-machine {
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.05);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .pos-screen {
+      background: #06090d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--blue);
     }
 
     .active-shift {
@@ -235,6 +262,19 @@
       background: rgba(255, 255, 255, 0.03);
       border-right: 3px solid var(--blue);
       font-size: 0.86rem;
+    }
+
+    .admin-panel {
+      display: none;
+      gap: 14px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.05);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .admin-panel.unlocked {
+      display: grid;
     }
 
     /* شريط أزرار سفلي عائم يشبه يوتيوب */
@@ -354,7 +394,7 @@
     <header class="glass top-bar">
       <div class="brand">
         <h1>ديدو — Dedo Bank</h1>
-        <p>بنك وهمي • الراتب بعد إتمام الشغل فقط</p>
+        <p>بنك وهمي • رصيد يبدأ من 0⃁ • الدفع عبر جهاز الدفع</p>
       </div>
       <div class="user-select-wrap">
         <span class="muted">الحساب:</span>
@@ -362,12 +402,12 @@
       </div>
     </header>
 
-    <!-- 1. واجهة الرئيسية: الرصيد والتحويل -->
+    <!-- 1. واجهة الرئيسية: الرصيد، جهاز الدفع، والأكواد السرية -->
     <section id="view-home" class="view active">
       <div class="glass balance-card">
         <div>
-          <div class="muted">رصيدك الحالي في ديدو</div>
-          <div id="balanceDisplay" class="balance-num">0 ديدو</div>
+          <div class="muted">رصيدك الحالي</div>
+          <div id="balanceDisplay" class="balance-num">0⃁</div>
         </div>
         <button class="btn-amber" onclick="switchTab('jobs')">اذهب للوظائف</button>
       </div>
@@ -383,12 +423,30 @@
         </div>
       </div>
 
+      <!-- جهاز الدفع -->
       <div class="glass">
-        <h2 class="section-title">تحويل فلوس لمستخدم آخر</h2>
+        <h2 class="section-title">جهاز الدفع</h2>
+        <div class="pos-machine">
+          <div class="pos-screen">
+            <span>DEDO POS READY</span>
+            <span id="posPreviewAmount">0⃁</span>
+          </div>
+          <div class="stack">
+            <select id="posTo"></select>
+            <input id="posAmount" type="number" min="1" placeholder="مبلغ الدفع (⃁)..." />
+            <input id="posPin" type="text" placeholder="رمز جهاز الدفع (مثال: DEDO-POS)" />
+            <input id="posNote" type="text" placeholder="ملاحظة الدفع (اختياري)" />
+            <button id="posPayBtn" class="btn-blue">جهاز الدفع — تأكيد الدفع</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- الأكواد السرية لزيادة الفلوس -->
+      <div class="glass">
+        <h2 class="section-title">أكواد سرية لزيادة الفلوس</h2>
         <div class="stack">
-          <select id="transferTo"></select>
-          <input id="transferAmount" type="number" min="1" placeholder="المبلغ المراد تحويله..." />
-          <button id="transferBtn" class="btn-blue">إرسال التحويل</button>
+          <input id="secretCodeInput" type="text" placeholder="اكتب الكود السري هنا..." />
+          <button id="redeemCodeBtn" class="btn-green">تفعيل الكود السري</button>
         </div>
       </div>
     </section>
@@ -428,7 +486,7 @@
         <p class="muted" style="margin-top:-4px; margin-bottom:12px;">أضف وظيفة جديدة براتب ومدة عمل وشرط إتمام واضح.</p>
         <div class="stack">
           <input id="jobTitle" type="text" placeholder="اسم الوظيفة (مثال: مصمم واجهات)" />
-          <input id="jobPay" type="number" min="1" placeholder="الراتب الوهمي عند إتمام الشغل" />
+          <input id="jobPay" type="number" min="1" placeholder="الراتب عند إتمام الشغل (⃁)" />
           <input id="jobDuration" type="number" min="4" max="180" value="8" placeholder="مدة الشغل بالثواني" />
           <input id="jobCheck" type="text" placeholder="شرط إتمام الشغل (مثال: تسليم تصميم مرتب)" />
           <button id="createJobBtn" class="btn-blue">إنشاء الوظيفة</button>
@@ -436,7 +494,7 @@
       </div>
     </section>
 
-    <!-- 4. واجهة المستخدمين والسجل -->
+    <!-- 4. واجهة المستخدمين، السجل، وكود الأدمن القوي -->
     <section id="view-profile" class="view">
       <div class="glass">
         <h2 class="section-title">إضافة مستخدم جديد</h2>
@@ -454,7 +512,58 @@
 
       <div class="glass">
         <h2 class="section-title">سجل العمليات</h2>
-        <div id="logsList" class="stack" style="max-height: 220px; overflow-y: auto;"></div>
+        <div id="logsList" class="stack" style="max-height: 200px; overflow-y: auto;"></div>
+      </div>
+
+      <!-- دخول واجهة الأدمن الكاملة -->
+      <div class="glass">
+        <h2 class="section-title">وضع الأدمن</h2>
+        <div class="stack">
+          <input id="adminKeyInput" type="password" placeholder="أدخل كود الأدمن السري..." />
+          <button id="unlockAdminBtn" class="btn-amber">فتح واجهة الأدمن الكاملة</button>
+        </div>
+
+        <div id="adminPanel" class="admin-panel" style="margin-top: 14px;">
+          <div>
+            <strong style="color: var(--amber);">تحكم كامل بالأدمن مفعّل</strong>
+            <div class="muted">تحكم بالرصيد، المستخدمين، الوظائف، والأكواد السرية.</div>
+          </div>
+
+          <!-- تعديل رصيد مستخدم -->
+          <div class="stack">
+            <div class="muted">تعديل رصيد مستخدم (⃁):</div>
+            <select id="adminTargetUser"></select>
+            <input id="adminNewBalance" type="number" min="0" placeholder="الرصيد الجديد (مثال: 0)" />
+            <button id="adminSetBalanceBtn" class="btn-green">حفظ الرصيد</button>
+          </div>
+
+          <!-- إضافة كود سري جديد -->
+          <div class="stack">
+            <div class="muted">إضافة كود سري جديد:</div>
+            <input id="adminCodeName" type="text" placeholder="اسم الكود (مثال: KING999)" />
+            <input id="adminCodeAmount" type="number" min="1" placeholder="قيمة الزيادة (⃁)" />
+            <button id="adminAddCodeBtn" class="btn-blue">إضافة الكود السري</button>
+          </div>
+
+          <!-- قائمة الأكواد السرية -->
+          <div>
+            <div class="muted" style="margin-bottom: 6px;">الأكواد السرية الحالية:</div>
+            <div id="adminCodesList" class="stack"></div>
+          </div>
+
+          <!-- إدارة المستخدمين والوظائف والسجل -->
+          <div>
+            <div class="muted" style="margin-bottom: 6px;">إدارة المستخدمين:</div>
+            <div id="adminUsersList" class="stack"></div>
+          </div>
+
+          <div>
+            <div class="muted" style="margin-bottom: 6px;">إدارة الوظائف:</div>
+            <div id="adminJobsList" class="stack"></div>
+          </div>
+
+          <button id="adminClearLogsBtn" class="btn-red">تنظيف سجل العمليات</button>
+        </div>
       </div>
     </section>
   </div>
@@ -485,16 +594,20 @@
   </div>
 
   <script>
+    const CURRENCY = "⃁";
     let state = { users: {}, jobs: [], logs: [] };
+    let adminState = { users: {}, jobs: [], secretCodes: {}, logs: [] };
+    let unlockedAdminCode = "";
     let currentUser = "";
-    let currentTab = "home";
     let activeShift = null;
 
     const activeUserEl = document.getElementById("activeUser");
     const balanceDisplayEl = document.getElementById("balanceDisplay");
     const completedDisplayEl = document.getElementById("completedDisplay");
     const jobsCountDisplayEl = document.getElementById("jobsCountDisplay");
-    const transferToEl = document.getElementById("transferTo");
+    const posToEl = document.getElementById("posTo");
+    const posAmountEl = document.getElementById("posAmount");
+    const posPreviewAmountEl = document.getElementById("posPreviewAmount");
     const jobsListEl = document.getElementById("jobsList");
     const usersListEl = document.getElementById("usersList");
     const logsListEl = document.getElementById("logsList");
@@ -509,16 +622,25 @@
     const checkQualityEl = document.getElementById("checkQuality");
     const claimPayBtnEl = document.getElementById("claimPayBtn");
 
+    const adminPanelEl = document.getElementById("adminPanel");
+    const adminTargetUserEl = document.getElementById("adminTargetUser");
+    const adminCodesListEl = document.getElementById("adminCodesList");
+    const adminUsersListEl = document.getElementById("adminUsersList");
+    const adminJobsListEl = document.getElementById("adminJobsList");
+
+    function fmt(num) {
+      return `${Number(num || 0).toLocaleString("en-US")}${CURRENCY}`;
+    }
+
     function showToast(msg, isError = false) {
       toastEl.textContent = msg;
       toastEl.style.borderColor = isError ? "rgba(239, 68, 68, 0.7)" : "rgba(56, 189, 248, 0.7)";
       toastEl.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2700);
     }
 
     function switchTab(tabName) {
-      currentTab = tabName;
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       const targetView = document.getElementById(`view-${tabName}`);
       if (targetView) targetView.classList.add("active");
@@ -548,10 +670,56 @@
       const remaining = Math.max(0, activeShift.durationSec - activeShift.elapsedSec);
 
       shiftTitleEl.textContent = `شغال في: ${activeShift.title}`;
-      shiftRequirementEl.textContent = `الشرط: ${activeShift.qualityCheck} • الراتب: +${activeShift.pay}`;
+      shiftRequirementEl.textContent = `الشرط: ${activeShift.qualityCheck} • الراتب: +${fmt(activeShift.pay)}`;
       shiftTimerEl.textContent = remaining > 0 ? `${remaining}ث` : "جاهز للتسليم";
 
       claimPayBtnEl.disabled = !(remaining === 0 && checkDoneEl.checked && checkQualityEl.checked);
+    }
+
+    function renderAdmin() {
+      if (!unlockedAdminCode) return;
+      adminPanelEl.classList.add("unlocked");
+
+      const names = Object.keys(adminState.users || {});
+      adminTargetUserEl.innerHTML = names
+        .map((n) => `<option value="${n}">${n} (${fmt(adminState.users[n].balance)})</option>`)
+        .join("");
+
+      const codes = adminState.secretCodes || {};
+      adminCodesListEl.innerHTML = Object.keys(codes).length
+        ? Object.keys(codes)
+            .map(
+              (c) => `
+              <div class="item-card">
+                <div><strong>${c}</strong> <span class="muted">(+${fmt(codes[c])})</span></div>
+                <button class="btn-red" data-del-code="${c}">حذف</button>
+              </div>
+            `
+            )
+            .join("")
+        : `<div class="muted">لا توجد أكواد سرية حالياً.</div>`;
+
+      adminUsersListEl.innerHTML = names
+        .map(
+          (n) => `
+          <div class="item-card">
+            <div><strong>${n}</strong> <span class="muted">(${fmt(adminState.users[n].balance)})</span></div>
+            <button class="btn-red" data-del-user="${n}">حذف</button>
+          </div>
+        `
+        )
+        .join("");
+
+      adminJobsListEl.innerHTML = (adminState.jobs || [])
+        .map(
+          (j) => `
+          <div class="item-card">
+            <div><strong>${j.title}</strong> <span class="muted">(+${fmt(j.pay)})</span></div>
+            <button class="btn-red" data-del-job="${j.id}">حذف</button>
+          </div>
+        `
+        )
+        .join("");
     }
 
     function render() {
@@ -566,13 +734,13 @@
         .map((n) => `<option value="${n}" ${n === currentUser ? "selected" : ""}>${n}</option>`)
         .join("");
 
-      transferToEl.innerHTML = names
+      posToEl.innerHTML = names
         .filter((n) => n !== currentUser)
         .map((n) => `<option value="${n}">${n}</option>`)
         .join("");
 
       const u = state.users[currentUser] || { balance: 0, completedJobs: 0 };
-      balanceDisplayEl.textContent = `${Number(u.balance).toLocaleString("en-US")} ديدو`;
+      balanceDisplayEl.textContent = fmt(u.balance);
       completedDisplayEl.textContent = Number(u.completedJobs || 0).toLocaleString("en-US");
       jobsCountDisplayEl.textContent = Number(state.jobs.length).toLocaleString("en-US");
 
@@ -583,7 +751,7 @@
             <div class="item-card">
               <div>
                 <strong>${job.title}</strong>
-                <div class="muted">الراتب: +${Number(job.pay).toLocaleString("en-US")} • المدة: ${job.durationSec}ث</div>
+                <div class="muted">الراتب: +${fmt(job.pay)} • المدة: ${job.durationSec}ث</div>
                 <div class="muted">الشرط: ${job.qualityCheck}</div>
               </div>
               <button class="btn-amber" data-start-job="${job.id}" ${busy ? "disabled" : ""}>
@@ -603,7 +771,7 @@
                 <strong>${n}</strong>
                 <div class="muted">${item.role || "مستخدم"} • منجزة: ${item.completedJobs || 0}</div>
               </div>
-              <strong>${Number(item.balance).toLocaleString("en-US")} ديدو</strong>
+              <strong>${fmt(item.balance)}</strong>
             </div>
           `;
         })
@@ -612,6 +780,7 @@
       logsListEl.innerHTML = state.logs.map((l) => `<div class="log-line">${l}</div>`).join("");
 
       updateShiftUI();
+      renderAdmin();
     }
 
     async function loadState() {
@@ -619,11 +788,55 @@
       render();
     }
 
+    posAmountEl.addEventListener("input", () => {
+      posPreviewAmountEl.textContent = fmt(posAmountEl.value);
+    });
+
     activeUserEl.addEventListener("change", (e) => {
       currentUser = e.target.value;
       render();
     });
 
+    // جهاز الدفع
+    document.getElementById("posPayBtn").addEventListener("click", async () => {
+      const noteEl = document.getElementById("posNote");
+      const pinEl = document.getElementById("posPin");
+      try {
+        state = await api("/api/pos-pay", "POST", {
+          from: currentUser,
+          to: posToEl.value,
+          amount: posAmountEl.value,
+          terminalPin: pinEl.value,
+          note: noteEl.value
+        });
+        posAmountEl.value = "";
+        posPreviewAmountEl.textContent = fmt(0);
+        noteEl.value = "";
+        render();
+        showToast("تم الدفع بنجاح عبر جهاز الدفع.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // تفعيل كود سري لزيادة الفلوس
+    document.getElementById("redeemCodeBtn").addEventListener("click", async () => {
+      const codeInput = document.getElementById("secretCodeInput");
+      try {
+        const res = await api("/api/redeem-code", "POST", {
+          user: currentUser,
+          code: codeInput.value
+        });
+        state = res;
+        codeInput.value = "";
+        render();
+        showToast(`تم تفعيل الكود السري! زاد رصيدك +${fmt(res.earned)}`);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // إضافة مستخدم
     document.getElementById("addUserBtn").addEventListener("click", async () => {
       const nameEl = document.getElementById("newUserName");
       const roleEl = document.getElementById("newUserRole");
@@ -640,6 +853,7 @@
       }
     });
 
+    // صنع وظيفة جديدة
     document.getElementById("createJobBtn").addEventListener("click", async () => {
       const titleEl = document.getElementById("jobTitle");
       const payEl = document.getElementById("jobPay");
@@ -664,6 +878,7 @@
       }
     });
 
+    // بدء الشغل واستلام الراتب بعد الإتمام
     jobsListEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-start-job]");
       if (!btn || activeShift) return;
@@ -715,23 +930,109 @@
         checkDoneEl.checked = false;
         checkQualityEl.checked = false;
         render();
-        showToast(`شغلك تمام! نزل في رصيدك +${earned} ديدو.`);
+        showToast(`شغلك تمام! نزل في رصيدك +${fmt(earned)}`);
       } catch (err) {
         showToast(err.message, true);
       }
     });
 
-    document.getElementById("transferBtn").addEventListener("click", async () => {
-      const amtEl = document.getElementById("transferAmount");
+    // فتح واجهة الأدمن
+    document.getElementById("unlockAdminBtn").addEventListener("click", async () => {
+      const key = document.getElementById("adminKeyInput").value.trim();
       try {
-        state = await api("/api/transfer", "POST", {
-          from: currentUser,
-          to: transferToEl.value,
-          amount: amtEl.value
+        adminState = await api("/api/admin/login", "POST", { adminCode: key });
+        unlockedAdminCode = key;
+        renderAdmin();
+        showToast("تم فتح واجهة الأدمن الكاملة.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("adminSetBalanceBtn").addEventListener("click", async () => {
+      const balVal = document.getElementById("adminNewBalance").value;
+      try {
+        adminState = await api("/api/admin/set-balance", "POST", {
+          adminCode: unlockedAdminCode,
+          targetUser: adminTargetUserEl.value,
+          newBalance: balVal
         });
-        amtEl.value = "";
-        render();
-        showToast("تم التحويل بنجاح.");
+        document.getElementById("adminNewBalance").value = "";
+        await loadState();
+        showToast("تم تحديث رصيد المستخدم.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("adminAddCodeBtn").addEventListener("click", async () => {
+      const codeNameEl = document.getElementById("adminCodeName");
+      const codeAmtEl = document.getElementById("adminCodeAmount");
+      try {
+        adminState = await api("/api/admin/add-code", "POST", {
+          adminCode: unlockedAdminCode,
+          code: codeNameEl.value,
+          amount: codeAmtEl.value
+        });
+        codeNameEl.value = "";
+        codeAmtEl.value = "";
+        renderAdmin();
+        showToast("تمت إضافة الكود السري.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    adminCodesListEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-del-code]");
+      if (!btn) return;
+      try {
+        adminState = await api("/api/admin/delete-code", "POST", {
+          adminCode: unlockedAdminCode,
+          code: btn.dataset.delCode
+        });
+        renderAdmin();
+        showToast("تم حذف الكود السري.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    adminUsersListEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-del-user]");
+      if (!btn) return;
+      try {
+        adminState = await api("/api/admin/delete-user", "POST", {
+          adminCode: unlockedAdminCode,
+          targetUser: btn.dataset.delUser
+        });
+        await loadState();
+        showToast("تم حذف المستخدم.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    adminJobsListEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-del-job]");
+      if (!btn) return;
+      try {
+        adminState = await api("/api/admin/delete-job", "POST", {
+          adminCode: unlockedAdminCode,
+          jobId: btn.dataset.delJob
+        });
+        await loadState();
+        showToast("تم حذف الوظيفة.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("adminClearLogsBtn").addEventListener("click", async () => {
+      try {
+        adminState = await api("/api/admin/clear-logs", "POST", { adminCode: unlockedAdminCode });
+        await loadState();
+        showToast("تم تنظيف سجل العمليات.");
       } catch (err) {
         showToast(err.message, true);
       }
