@@ -1,7 +1,7 @@
 {
   "name": "dedo-fake-bank",
-  "version": "2.0.0",
-  "description": "Dedo fake bank app with custom jobs, job completion verification, and no free money minting",
+  "version": "3.0.0",
+  "description": "Dedo fake bank app with bottom navigation bar, separated views, custom jobs, and verified work payouts",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
