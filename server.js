@@ -11,16 +11,16 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const defaultData = {
   users: {
-    "يزيد": { balance: 1500, role: "مؤسس البنك" },
-    "صاحبي": { balance: 1500, role: "مستخدم VIP" }
+    "يزيد": { balance: 1500, role: "مؤسس ديدو", completedJobs: 0 },
+    "صاحبي": { balance: 1500, role: "مستخدم VIP", completedJobs: 0 }
   },
   jobs: [
-    { id: "job-1", title: "صراف ديدو", pay: 250, cooldownSec: 10 },
-    { id: "job-2", title: "مبرمج ألعاب", pay: 500, cooldownSec: 15 },
-    { id: "job-3", title: "مدير خزينة", pay: 900, cooldownSec: 25 }
+    { id: "job-1", title: "صراف خزينة ديدو", pay: 300, durationSec: 8, qualityCheck: "مراجعة أرقام الخزينة" },
+    { id: "job-2", title: "مطور أنظمة وألعاب", pay: 600, durationSec: 12, qualityCheck: "اختبار الكود بدون أخطاء" },
+    { id: "job-3", title: "مدير عمليات أسطوري", pay: 1000, durationSec: 18, qualityCheck: "اعتماد التقرير النهائي" }
   ],
   logs: [
-    "تم تأسيس بنك ديدو الوهمي بنجاح."
+    "تم تشغيل بنك ديدو الوهمي — الدخل يتم فقط بعد إتمام الشغل بنجاح."
   ]
 };
 
@@ -31,7 +31,12 @@ function loadData() {
   }
   try {
     const raw = fs.readFileSync(DATA_FILE, "utf8");
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    return {
+      users: parsed.users || structuredClone(defaultData.users),
+      jobs: Array.isArray(parsed.jobs) && parsed.jobs.length ? parsed.jobs : structuredClone(defaultData.jobs),
+      logs: Array.isArray(parsed.logs) ? parsed.logs : structuredClone(defaultData.logs)
+    };
   } catch {
     return structuredClone(defaultData);
   }
@@ -44,23 +49,24 @@ function saveData(data) {
 function addLog(data, message) {
   const time = new Date().toLocaleTimeString("en-GB", { hour12: false });
   data.logs.unshift(`[${time}] ${message}`);
-  data.logs = data.logs.slice(0, 40);
+  data.logs = data.logs.slice(0, 50);
 }
 
 app.get("/api/state", (req, res) => {
-  const data = loadData();
-  res.json(data);
+  res.json(loadData());
 });
 
 app.post("/api/user", (req, res) => {
   const name = String(req.body.name || "").trim();
+  const role = String(req.body.role || "").trim() || "مستخدم جديد";
   if (!name) {
     return res.status(400).json({ error: "اكتب اسم المستخدم أولاً." });
   }
+
   const data = loadData();
   if (!data.users[name]) {
-    data.users[name] = { balance: 1000, role: "مستخدم جديد" };
-    addLog(data, `انضم المستخدم ${name} إلى بنك ديدو برصيد 1000.`);
+    data.users[name] = { balance: 1000, role, completedJobs: 0 };
+    addLog(data, `انضم المستخدم ${name} (${role}) برصيد ابتدائي 1000.`);
     saveData(data);
   }
   res.json(data);
@@ -69,7 +75,9 @@ app.post("/api/user", (req, res) => {
 app.post("/api/jobs", (req, res) => {
   const title = String(req.body.title || "").trim();
   const pay = Number(req.body.pay);
-  const cooldownSec = Number(req.body.cooldownSec) || 10;
+  const durationSec = Number(req.body.durationSec) || 10;
+  const qualityCheck = String(req.body.qualityCheck || "").trim() || "إتمام المهام المطلوبة";
+  const createdBy = String(req.body.createdBy || "").trim() || "مستخدم";
 
   if (!title || !Number.isFinite(pay) || pay <= 0) {
     return res.status(400).json({ error: "أدخل اسم الوظيفة وراتباً صحيحاً أكبر من 0." });
@@ -80,50 +88,44 @@ app.post("/api/jobs", (req, res) => {
     id: `job-${Date.now()}`,
     title,
     pay: Math.floor(pay),
-    cooldownSec: Math.max(3, Math.min(300, Math.floor(cooldownSec)))
+    durationSec: Math.max(4, Math.min(180, Math.floor(durationSec))),
+    qualityCheck,
+    createdBy
   };
 
-  data.jobs.push(newJob);
-  addLog(data, `تم فتح وظيفة جديدة: "${newJob.title}" براتب ${newJob.pay}.`);
+  data.jobs.unshift(newJob);
+  addLog(data, `${createdBy} فتح وظيفة جديدة: "${newJob.title}" براتب ${newJob.pay}.`);
   saveData(data);
   res.json(data);
 });
 
-app.post("/api/work", (req, res) => {
+app.post("/api/payout-work", (req, res) => {
   const user = String(req.body.user || "").trim();
   const jobId = String(req.body.jobId || "").trim();
-  const data = loadData();
+  const workCompleted = Boolean(req.body.workCompleted);
+  const elapsedSec = Number(req.body.elapsedSec) || 0;
 
+  if (!workCompleted) {
+    return res.status(400).json({ error: "لن يتم صرف أي مبلغ لأن الشغل لم يكتمل بشكل صحيح." });
+  }
+
+  const data = loadData();
   if (!data.users[user]) {
     return res.status(404).json({ error: "المستخدم غير موجود." });
   }
+
   const job = data.jobs.find((j) => j.id === jobId);
   if (!job) {
     return res.status(404).json({ error: "الوظيفة غير موجودة." });
   }
 
+  if (elapsedSec + 1 < job.durationSec) {
+    return res.status(400).json({ error: "الشغل لسه ما خلص وقته، كمل شغلك أولاً." });
+  }
+
   data.users[user].balance += job.pay;
-  addLog(data, `المستخدم ${user} اشتغل في "${job.title}" وطلع +${job.pay}.`);
-  saveData(data);
-  res.json(data);
-});
-
-app.post("/api/mint", (req, res) => {
-  const user = String(req.body.user || "").trim();
-  const amount = Number(req.body.amount);
-
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
-    return res.status(400).json({ error: "أدخل مبلغاً وهمياً صحيحاً." });
-  }
-
-  const data = loadData();
-  if (!data.users[user]) {
-    return res.status(404).json({ error: "المستخدم غير موجود." });
-  }
-
-  const cleanAmount = Math.floor(amount);
-  data.users[user].balance += cleanAmount;
-  addLog(data, `المستخدم ${user} طبع فلوس وهمية من داخل التطبيق: +${cleanAmount}.`);
+  data.users[user].completedJobs = (data.users[user].completedJobs || 0) + 1;
+  addLog(data, `المستخدم ${user} أتم شغل "${job.title}" بنجاح واستلم +${job.pay}.`);
   saveData(data);
   res.json(data);
 });
@@ -147,7 +149,7 @@ app.post("/api/transfer", (req, res) => {
 
   const cleanAmount = Math.floor(amount);
   if (data.users[from].balance < cleanAmount) {
-    return res.status(400).json({ error: "الرصيد الوهمي لا يكفي للتحويل." });
+    return res.status(400).json({ error: "الرصيد غير كافٍ لإتمام التحويل." });
   }
 
   data.users[from].balance -= cleanAmount;
@@ -162,5 +164,5 @@ app.get("*", (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Dedo Fake Bank running on http://localhost:${PORT}`);
+  console.log(`Dedo Fake Bank v2 running on http://localhost:${PORT}`);
 });
